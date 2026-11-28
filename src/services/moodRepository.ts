@@ -6,41 +6,132 @@ export interface MoodRepository {
   deleteEntry(id: string): Promise<void>;
 }
 
-class ExpressMoodRepository implements MoodRepository {
-  async listEntries(): Promise<MoodEntry[]> {
-    const res = await fetch('/api/moods');
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || 'Unable to load mood entries.');
-    }
-    return Array.isArray(data.entries) ? data.entries : [];
-  }
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const LOCAL_STORAGE_KEY = 'mindcare_mood_entries_v1';
 
-  async createEntry(input: CreateMoodInput): Promise<MoodEntry> {
-    const res = await fetch('/api/moods', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || 'Unable to save mood entry.');
-    }
-    return data.entry as MoodEntry;
-  }
-
-  async deleteEntry(id: string): Promise<void> {
-    const res = await fetch(`/api/moods/${encodeURIComponent(id)}`, {
-      method: 'DELETE',
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      throw new Error(data.error || 'Unable to delete mood entry.');
-    }
+function readLocalEntries(): MoodEntry[] {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return (parsed as MoodEntry[]).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  } catch {
+    return [];
   }
 }
 
-export const moodRepository: MoodRepository = new ExpressMoodRepository();
+function writeLocalEntries(entries: MoodEntry[]): void {
+  try {
+    window.localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(entries));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function isJsonResponse(res: Response): boolean {
+  const contentType = res.headers.get('content-type') || '';
+  return contentType.includes('application/json');
+}
+
+class ResilientMoodRepository implements MoodRepository {
+  private useLocalFallback = false;
+
+  async listEntries(): Promise<MoodEntry[]> {
+    if (this.useLocalFallback) {
+      return readLocalEntries();
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/moods`);
+      if (!isJsonResponse(res)) {
+        this.useLocalFallback = true;
+        return readLocalEntries();
+      }
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Unable to load mood entries.');
+      }
+      return Array.isArray(data.entries) ? data.entries : [];
+    } catch (error) {
+      if (error instanceof TypeError) {
+        this.useLocalFallback = true;
+        return readLocalEntries();
+      }
+      throw error;
+    }
+  }
+
+  async createEntry(input: CreateMoodInput): Promise<MoodEntry> {
+    if (!this.useLocalFallback) {
+      try {
+        const res = await fetch(`${API_BASE}/api/moods`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(input),
+        });
+        if (isJsonResponse(res)) {
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || 'Unable to save mood entry.');
+          }
+          return data.entry as MoodEntry;
+        }
+        this.useLocalFallback = true;
+      } catch (error) {
+        if (!(error instanceof TypeError)) {
+          throw error;
+        }
+        this.useLocalFallback = true;
+      }
+    }
+
+    const entry: MoodEntry = {
+      id:
+        typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      mood: input.mood,
+      stressLevel: input.stressLevel,
+      tags: input.tags,
+      journal: input.journal,
+      createdAt: new Date().toISOString(),
+    };
+    const next = [entry, ...readLocalEntries()];
+    writeLocalEntries(next);
+    return entry;
+  }
+
+  async deleteEntry(id: string): Promise<void> {
+    if (!this.useLocalFallback) {
+      try {
+        const res = await fetch(`${API_BASE}/api/moods/${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+        });
+        if (isJsonResponse(res)) {
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error || 'Unable to delete mood entry.');
+          }
+          return;
+        }
+        this.useLocalFallback = true;
+      } catch (error) {
+        if (!(error instanceof TypeError)) {
+          throw error;
+        }
+        this.useLocalFallback = true;
+      }
+    }
+
+    const filtered = readLocalEntries().filter((item) => item.id !== id);
+    writeLocalEntries(filtered);
+  }
+}
+
+export const moodRepository: MoodRepository = new ResilientMoodRepository();
 
 export function computeMoodSummary(entries: MoodEntry[]): MoodSummary {
   if (entries.length === 0) {

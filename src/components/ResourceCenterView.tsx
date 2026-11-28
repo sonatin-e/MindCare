@@ -8,6 +8,7 @@ import {
   PhoneCall,
   ShieldCheck,
 } from 'lucide-react';
+import studentSupportImg from '../assets/images/mindcare_student_support_1795883267797.jpg';
 
 type ResourceCategory = 'All' | 'Academic Stress' | 'Sleep & Rest' | 'Burnout' | 'Seeking Care';
 
@@ -113,7 +114,7 @@ export default function ResourceCenterView() {
         <div className="lg:col-span-5 relative min-h-[200px] lg:min-h-full bg-[#EDF3EE]">
           {!imgFailed ? (
             <img
-              src="/src/assets/images/mindcare_student_support_1795883267797.jpg"
+              src={studentSupportImg}
               alt="Peaceful sunlit campus wellness reading lounge with wooden tables and green plants"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}

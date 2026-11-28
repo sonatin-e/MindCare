@@ -8,6 +8,7 @@ import {
   SmilePlus,
   Wind,
 } from 'lucide-react';
+import welcomeBannerImg from '../assets/images/mindcare_welcome_banner_1795883267145.jpg';
 import type { AppSection, MoodEntry, MoodSummary } from '../types/wellness';
 
 interface DashboardViewProps {
@@ -99,7 +100,7 @@ export default function DashboardView({
         <div className="lg:col-span-5 relative min-h-[220px] lg:min-h-full bg-[#EDF3EE]">
           {!bannerImgFailed ? (
             <img
-              src="/src/assets/images/mindcare_welcome_banner_1795883267145.jpg"
+              src={welcomeBannerImg}
               alt="Calm sunlit college study nook with green indoor plants and a warm mug"
               referrerPolicy="no-referrer"
               onError={() => setBannerImgFailed(true)}

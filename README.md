@@ -58,6 +58,14 @@ Copy `.env.example` to `.env` when running outside AI Studio:
    npm start
    ```
 
+## Deploying to GitHub Pages
+
+1. Push this repository to GitHub (make sure your default branch is `main`).
+2. In your GitHub repository, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**.
+3. The included `.github/workflows/deploy-pages.yml` workflow builds the Vite static bundle (`dist/`) with relative asset paths (`base: './'`) and deploys it automatically.
+
+> **Important Note for GitHub Pages:** GitHub Pages only serves static HTML/CSS/JS—it cannot run the Node.js/Express server (`server.ts`) or keep `GEMINI_API_KEY` secret. On GitHub Pages alone, Dashboard, Mood Tracker (using browser `localStorage`), Mindfulness, and Resource Center all work automatically. To enable the **AI Wellness Companion** on a GitHub Pages site, deploy `server.ts` to a Node.js host (such as Render, Railway, or Cloud Run) with `GEMINI_API_KEY` set, and add `VITE_API_BASE_URL` as a GitHub Repository Variable under **Settings → Secrets and variables → Actions → Variables**.
+
 ## Extending with Firebase Authentication & Firestore
 
 Mood persistence in `src/services/moodRepository.ts` is built behind a `MoodRepository` interface (`listEntries`, `createEntry`, `deleteEntry`). To switch from the local Express store to Firebase Auth + Cloud Firestore:

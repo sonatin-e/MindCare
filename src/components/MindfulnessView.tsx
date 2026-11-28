@@ -8,6 +8,7 @@ import {
   VolumeX,
   Wind,
 } from 'lucide-react';
+import sanctuaryImg from '../assets/images/mindcare_breathing_sanctuary_1795883267575.jpg';
 
 interface BreathingPattern {
   id: string;
@@ -250,7 +251,7 @@ export default function MindfulnessView() {
         <div className="lg:col-span-5 relative min-h-[200px] lg:min-h-full bg-[#EDF3EE]">
           {!imgFailed ? (
             <img
-              src="/src/assets/images/mindcare_breathing_sanctuary_1795883267575.jpg"
+              src={sanctuaryImg}
               alt="Fresh eucalyptus and fern leaves resting on pale river stones in soft morning mist"
               referrerPolicy="no-referrer"
               onError={() => setImgFailed(true)}
