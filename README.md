@@ -2,32 +2,6 @@
 
 **MindCare** is a full-stack web application aligned with **UN Sustainable Development Goal 3 (Good Health and Well-Being)**, built to help college students monitor daily emotional well-being, manage academic stress, practice mindfulness, and access mental wellness resources.
 
-## Application Structure
-
-```text
-/
-├── server.ts                          # Express server + Vite middleware & API routes
-├── server/
-│   ├── gemini.ts                      # Server-side @google/genai wellness chat & safety guardrails
-│   └── moodStore.ts                   # File-backed mood persistence (data/mood-entries.json)
-├── src/
-│   ├── App.tsx                        # Main workspace shell, sidebar navigation, mobile drawer
-│   ├── index.css                      # Tailwind CSS v4 styles, typography, reduced-motion rules
-│   ├── types/
-│   │   └── wellness.ts                # Shared TypeScript interfaces
-│   ├── services/
-│   │   ├── moodRepository.ts          # Repository abstraction + Express API implementation
-│   │   └── firebaseAdapter.example.ts # Ready-to-enable Firebase Auth & Firestore adapter template
-│   └── components/
-│       ├── DashboardView.tsx          # Welcome banner, wellness metrics, stress chart, recent entries
-│       ├── MoodTrackerView.tsx        # Mood selector, 1–10 stress scale, tags, journal & history
-│       ├── AiChatbotView.tsx          # Gemini AI wellness companion with crisis detection & disclaimers
-│       ├── MindfulnessView.tsx        # Guided breathing exercises, meditation timer, grounding tools
-│       └── ResourceCenterView.tsx     # Educational articles, professional support, emergency contacts
-├── .env.example                       # Environment variable template
-├── index.html                         # Entry HTML with Google Fonts & metadata
-└── package.json                       # Scripts & dependencies
-```
 
 ## Required & Optional Environment Variables
 
